@@ -4,11 +4,17 @@ import datetime
 import time
 import webbrowser
 import os
+import pywhatkit
+import pyjokes
+import wikipedia
 
 engine = pyttsx3.init()
 engine.setProperty("rate", 145)
 listener = sr.Recognizer()
 tasks = []
+
+
+
 
 def speak(text):
     print("Assistant", text)
@@ -40,7 +46,7 @@ def generate_reply(command):
         speak("Session Terminated.Have a productive day.")
         exit()
     if "time" in command:
-        return datetime.datetime.now().strftime("Current Time is %I:%M %P.")
+        return datetime.datetime.now().strftime("The current time is %I:%M %p")
     if "date" in command:
         return datetime.datetime.now().strftime("Today's date is %B %d, %Y")
     
@@ -70,6 +76,43 @@ def generate_reply(command):
     if "open google" in command:
         webbrowser.open("https://www.google.com")
         return "Opening google"
+    
+    if "search for" in command:
+        query = command.replace("search for", "").strip()
+        if query:
+            webbrowser.open(f"https://www.google.com/search?q={query}")
+            return f"Searching for {query}"
+        return "Please say what you want to search."
+    
+    if "play" in command:
+        song = command.replace("play", "").strip()
+        if song:
+            pywhatkit.playonyt(song)
+            return f"Playing {song}"
+        return "Please say the song name"
+    
+    if "joke" in command:
+        joke = pyjokes.get_joke()
+        return joke
+    
+    if "tell me about" in command:
+        topic = command.replace("tell me about", "").strip()
+        if topic:
+            try:
+                summary = wikipedia.summary(topic, sentences=2)
+                return summary
+            except:
+                return "Sorry, I couldn't find information about that."
+        return "Please say the topic"
+    
+    if "open notepad" in command:
+        os.startfile("notepad.exe")
+        return "Opening Notepad"
+    
+    if "open calculator" in command:
+        os.startfile("calc.exe")
+        return "Opening Calculator"
+    
     return "Command not recognized. Please try again."
 
 def main():
